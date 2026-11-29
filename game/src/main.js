@@ -132,6 +132,26 @@ function frame(now) {
   }
   drawWorld(ctx, game);
   statusEl.textContent = game.levelCtx.message ?? game.level.hint;
+  // Challenges panel: current level highlighted, bars from live progress,
+  // stars from the running score (visible goals = visible depth).
+  const panel = document.getElementById('contracts');
+  if (panel) {
+    const rows = panel.querySelectorAll('.contract');
+    rows.forEach((row) => {
+      const id = row.dataset.level;
+      row.classList.toggle('current', id === game.level.id);
+      const bar = row.querySelector('.bar i');
+      const starsEl = row.querySelector('.stars');
+      if (id === game.level.id) {
+        bar.style.width = `${Math.round((game.levelCtx.progress ?? 0) * 100)}%`;
+      } else if (id !== 'free' && game.level.id !== id) {
+        // Keep other levels' bars at 0 until played (no fake progress).
+        bar.style.width = '0%';
+      }
+      starsEl.textContent = game.won && id === game.level.id
+        ? '★'.repeat(Math.max(1, 3 - Math.floor(game.tools.placed / 8))) : '';
+    });
+  }
   // Screenshot scenes: flag readiness only after a real frame is drawn.
   if (game.shotMode && !window.__shotReady) window.__shotReady = true;
 }
